@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendario de Adviento</title>
+
+  <!-- Fuentes elegantes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@0,600;0,700;1,700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-exterior: #420810;
+      --bg-papel: #FAF2E6;
+      --texto-principal: #2C1215;
+      --vino-titulo: #5B0C16;
+
+      /* Colores de las cajas */
+      --rojo: #B2182B;
+      --verde: #215338;
+      --vino: #590C16;
+      --dorado: #DFBA6A;
+
+      /* Colores de los listones */
+      --liston-dorado: #DFBC72;
+      --liston-crema: #FBF4E4;
+
+      /* Interior al abrir la puerta */
+      --hueco-claro: #FFF9ED;
+      --hueco-sombra: #E8CFA1;
+
+      /* Reproductor propio */
+      --sp-fondo: #191414;
+      --sp-fondo-2: #24191A;
+      --sp-verde: #1DB954;
+      --sp-texto: #FFFFFF;
+      --sp-subtexto: #B8B0B1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #5B0E18 0%, var(--bg-exterior) 100%);
+      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px 12px 40px;
+      color: var(--texto-principal);
+    }
+
+    .calendario-contenedor {
+      width: 100%;
+      max-width: 410px;
+      background-color: var(--bg-papel);
+      border-radius: 30px;
+      padding: 28px 18px 24px;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+      position: relative;
+      overflow: hidden;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: clamp(1.45rem, 5vw, 1.85rem);
+      line-height: 1.2;
+      color: var(--vino-titulo);
+      letter-spacing: 0.2px;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #2B1A1C;
+    }
+
+    .grid-adviento {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-auto-rows: 74px;
+      gap: 10px;
+    }
+
+    .puerta-wrap {
+      position: relative;
+      perspective: 750px;
+      border-radius: 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .puerta-interior {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      background: linear-gradient(90deg, var(--hueco-sombra) 0%, var(--hueco-claro) 65%);
+      box-shadow: inset 3px 3px 8px rgba(130, 95, 45, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 10px;
+      font-size: 1.05rem;
+    }
+
+    .puerta-tapa {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transform-origin: left center;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+      box-shadow: 0 4px 10px rgba(45, 10, 14, 0.16);
+    }
+
+    .puerta-wrap:hover .puerta-tapa {
+      filter: brightness(1.04);
+    }
+
+    .puerta-wrap.abierta .puerta-tapa {
+      transform: rotateY(-28deg);
+      box-shadow: 6px 6px 14px rgba(35, 10, 12, 0.28);
+    }
+
+    .tema-rojo {
+      background-color: var(--rojo);
+      color: #FFFFFF;
+    }
+    .tema-verde {
+      background-color: var(--verde);
+      color: #FFFFFF;
+    }
+    .tema-vino {
+      background-color: var(--vino);
+      color: #FFFFFF;
+    }
+    .tema-dorado {
+      background: linear-gradient(145deg, #E7C77C 0%, #D4AC57 100%);
+      color: #4D0A12;
+    }
+    .tema-especial {
+      background: linear-gradient(135deg, #ECCF87 0%, #C7983E 100%);
+      color: #560B14;
+    }
+
+    .liston-v,
+    .liston-h {
+      position: absolute;
+      pointer-events: none;
+      background-color: var(--liston-dorado);
+    }
+
+    .tema-dorado .liston-v,
+    .tema-dorado .liston-h {
+      background-color: var(--liston-crema);
+    }
+
+    .liston-v {
+      top: 0;
+      bottom: 0;
+      left: 16px;
+      width: 7px;
+    }
+
+    .liston-h {
+      left: 0;
+      right: 0;
+      top: 18px;
+      height: 7px;
+    }
+
+    .tema-especial .liston-v,
+    .tema-especial .liston-h {
+      display: none;
+    }
+
+    .destello-24 {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      color: #FFFDF7;
+      font-size: 1.15rem;
+      line-height: 1;
+      pointer-events: none;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.15);
+    }
+
+    .numero {
+      position: relative;
+      z-index: 2;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 700;
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+
+    .tema-especial .numero {
+      font-size: 2.35rem;
+    }
+
+    @keyframes sacudir {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .sacudir {
+      animation: sacudir 0.38s ease;
+    }
+
+    .pie-calendario {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .progreso {
+      font-size: 0.85rem;
+      color: #7A5C5E;
+      font-weight: 500;
+    }
+
+    .btn-reiniciar {
+      background: transparent;
+      border: 1px solid #D7BFA4;
+      color: #7A5C5E;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .btn-reiniciar:hover {
+      background: #F1E3CB;
+      color: var(--vino-titulo);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #2C0B10;
+      color: #FFF8EE;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 60;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Ventana emergente (Modal) con la sorpresa */
+    .modal-fondo {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 5, 8, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+      z-index: 50;
+    }
+
+    .modal-fondo.activo {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-tarjeta {
+      width: 100%;
+      max-width: 375px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--bg-papel);
+      border-radius: 24px;
+      padding: 26px 22px 22px;
+      text-align: center;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+      border: 2px solid #E5C98B;
+      transform: scale(0.92);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-fondo.activo .modal-tarjeta {
+      transform: scale(1);
+    }
+
+    .modal-etiqueta {
+      display: inline-block;
+      background: #F3E2C1;
+      color: var(--vino-titulo);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .modal-dia {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: 1.6rem;
+      color: var(--vino-titulo);
+      margin-bottom: 8px;
+    }
+
+    .modal-titulo {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--texto-principal);
+      margin-bottom: 10px;
+    }
+
+    .modal-mensaje {
+      font-size: 0.96rem;
+      line-height: 1.55;
+      color: #4A3436;
+      margin-bottom: 16px;
+    }
+
+    .modal-media {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .modal-media:empty {
+      display: none;
+    }
+
+    .modal-media > img {
+      width: 100%;
+      max-height: 260px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 1px solid #E3C99A;
+      box-shadow: 0 6px 16px rgba(45, 10, 14, 0.12);
+    }
+
+    .modal-media > img {
+      display: block;
+      width: auto;
+      max-width: 100%;
+      max-height: 52vh;
+      height: auto;
+      margin: 0 auto;
+      object-fit: contain;
+      border-radius: 14px;
+      border: 1px solid #E3C99A;
+      box-shadow: 0 6px 16px rgba(45, 10, 14, 0.12);
+    }
+
+    .modal-media iframe {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: none;
+      border-radius: 14px;
+      background: #1B0608;
+      box-shadow: 0 6px 16px rgba(45, 10, 14, 0.15);
+    }
+
+    .modal-media iframe.iframe-sc {
+      aspect-ratio: auto;
+      height: 210px;
+      background: #191414;
+    }
+
+    .modal-media iframe.iframe-sp {
+      aspect-ratio: auto;
+      height: 152px;
+      background: #191414;
+    }
+
+    .modal-media iframe.iframe-sp-lista {
+      aspect-ratio: auto;
+      height: 352px;
+      background: #191414;
+    }
+
+    .modal-media audio {
+      width: 100%;
+      height: 42px;
+      border-radius: 999px;
+    }
+
+    /* Panel propio para .mp3 locales si decides usarlos */
+    .spotify-player {
+      background: linear-gradient(145deg, var(--sp-fondo-2) 0%, var(--sp-fondo) 100%);
+      color: var(--sp-texto);
+      border-radius: 16px;
+      padding: 13px 14px;
+      text-align: left;
+      box-shadow: 0 10px 24px rgba(35, 8, 12, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .sp-fila-superior {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sp-portada-wrap {
+      width: 58px;
+      height: 58px;
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #590C16 0%, #24191A 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .sp-portada-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .sp-portada-fallback {
+      font-size: 1.5rem;
+      color: #DFBA6A;
+      display: none;
+    }
+
+    .sp-portada-wrap.sin-imagen .sp-portada-fallback { display: block; }
+    .sp-portada-wrap.sin-imagen img { display: none; }
+
+    .sp-info { flex: 1; min-width: 0; }
+    .sp-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--sp-verde);
+      margin-bottom: 2px;
+    }
+    .sp-titulo {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--sp-texto);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sp-artista {
+      font-size: 0.78rem;
+      color: var(--sp-subtexto);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+    .sp-controles { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .sp-btn-sec {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: #E2D9DA;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .sp-btn-sec.oculto { display: none; }
+    .sp-btn-play {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: var(--sp-verde);
+      color: #0F1410;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .sp-progreso-wrap { margin-top: 10px; display: flex; align-items: center; gap: 8px; }
+    .sp-tiempo { font-size: 0.68rem; color: var(--sp-subtexto); font-variant-numeric: tabular-nums; min-width: 30px; }
+    .sp-tiempo.derecha { text-align: right; }
+    .sp-barra {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      outline: none;
+      cursor: pointer;
+    }
+    .sp-barra::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      cursor: pointer;
+    }
+    .sp-lista-mini {
+      display: none;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      overflow-x: auto;
+    }
+    .sp-lista-mini.visible { display: flex; }
+    .sp-pista-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid transparent;
+      color: #DDD5D6;
+      border-radius: 999px;
+      padding: 4px 10px 4px 4px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .sp-pista-chip img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
+    .sp-pista-chip.activa {
+      background: rgba(29, 185, 84, 0.18);
+      border-color: rgba(29, 185, 84, 0.55);
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+
+    .btn-cerrar {
+      background: var(--rojo);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 26px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    .btn-cerrar:hover {
+      background: #921222;
+    }
+
+    .btn-cerrar:active {
+      transform: scale(0.98);
+    }
+
+    .btn-cerrar-puerta {
+      background: transparent;
+      border: none;
+      color: #7A5C5E;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-top: 12px;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 4px 8px;
+    }
+
+    .btn-cerrar-puerta:hover {
+      color: var(--vino-titulo);
+    }
+
+    .particula {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 70;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="calendario-contenedor">
+    <header>
+      <h1 id="titulo-pagina">Para mi niña divina hermosa preciosa y extraordinaria</h1>
+      <p id="subtitulo-pagina">Hay una puerta esperándote</p>
+    </header>
+
+    <section class="grid-adviento" id="grid-adviento" aria-label="Calendario de Adviento"></section>
+
+    <footer class="pie-calendario">
+      <p class="progreso" id="progreso-texto">0 de 24 puertas abiertas</p>
+      <button class="btn-reiniciar" id="btn-reiniciar" type="button">↺ Reiniciar todas las puertas</button>
+    </footer>
+  </main>
+
+  <!-- Modal de sorpresa -->
+  <div class="modal-fondo" id="modal-fondo" role="dialog" aria-modal="true" aria-labelledby="modal-dia">
+    <div class="modal-tarjeta">
+      <span class="modal-etiqueta" id="modal-etiqueta">🎁 Premio</span>
+      <h2 class="modal-dia" id="modal-dia">Día 1</h2>
+      <h3 class="modal-titulo" id="modal-titulo"></h3>
+      <p class="modal-mensaje" id="modal-mensaje"></p>
+      <div class="modal-media" id="modal-media"></div>
+      <button class="btn-cerrar" id="btn-cerrar" type="button">Cerrar mensaje</button>
+      <button class="btn-cerrar-puerta" id="btn-cerrar-puerta" type="button">Volver a cerrar esta puerta</button>
+    </div>
+  </div>
+
+  <!-- Aviso flotante -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* =====================================================================
+       ZONA FÁCIL DE EDITAR (SOLO CAMBIA LOS TEXTOS ENTRE COMILLAS)
+       ===================================================================== */
+
+    const CONFIG = {
+      nombreTitulo: "Para mi niña divina hermosa preciosa y extraordinaria",
+      subtitulo: "Hay una puerta esperándote",
+
+      // Ponlo en "true" cuando ya quieras que cada puerta solo se abra en su día de diciembre.
+      // Déjalo en "false" mientras lo pruebas para poder abrir todas las puertas hoy.
+      bloquearPorFecha: true,
+
+      // true = la puerta se queda entreabierta después de leerla.
+      // false = la puerta se vuelve a cerrar sola cada vez que cierres el mensaje.
+      mantenerPuertasAbiertas: true
+    };
+
+    /*
+      En el día que tú quieras puedes agregar (no olvides la coma después de mensaje):
+      - link:   "https://..."   (pega un link de YouTube, YouTube Music o SoundCloud para que suene COMPLETA)
+      - imagen: "foto1.jpg"     (opcional, para mostrar una foto tuya)
+      - audio:  "nota_voz1.mp3" (nota de voz tuya en .mp3 / .m4a)
+      - video:  "video1.mp4"    (video tuyo en .mp4)
+    */
+    const SORPRESAS = {
+      1:  {
+        tipo: "💬 Frase",
+        titulo: "Comienza la magia",
+        mensaje: "Hoy empieza diciembre. Y quiero recordarte para empezar el mes que te amo en todos los universos existenciales y inexistenciales."
+      },
+
+      2:  { tipo: "💬 Frase",
+        titulo: "Recordatorio amor.",
+        mensaje: "Eres el destello de mi luz que explota y brilla diario en mi corazoncito de pollito." },
+      3:  { tipo: "💬 Frase",
+        titulo: "Amor.",
+        mensaje: "Mi mayor triunfo y admiracion esplendida en tus ojitos y en todo tu ser mi amada princesa." },
+      4:  { tipo: "💬 Frase",     titulo: "JSJSJS Oye",      mensaje: "Ayer tuve una caja de 18 bombones y bajaron a 17 quien te dio permiso de salirte????????" },
+      5:  { tipo: "💬 Frase",     titulo: "Amor",      mensaje: "Cuando yo me quededaba solo en el pasado siempre tuve fe en ti aunque todavia no podia sentir tu presencia." },
+
+      // EJEMPLO CON LINK COMPLETO (Cambia este link por la canción de YouTube, YouTube Music o SoundCloud que quieras)
+      6:  {
+        tipo: "💬 Frase",     titulo: "Mi vida",      mensaje: "Eres mi delirio con tu sonrisita y tu bella divina y extraordinaria risita de angel preciosa y hermosa"
+      },
+
+      7:  { tipo: "💬 Frase",     titulo: "TE AMO",    mensaje: "Te amo con un suspiro muy profundo y sincero con esa calma menos apurada con la tranquilidad de saber que somos almas gemelas recorriendo un macroverso inmenso JUNTOS" },
+      8:  { tipo: "🎵 Canción",
+        titulo: "Snowman",
+        // imagen: "foto_juntos.jpg", // <- Si también quieres poner una foto arriba, quita las dos diagonales // y pon coma arriba
+        link: "https://open.spotify.com/intl-es/track/7uoFMmxln0GPXQ0AcCBXRq?si=8d25960f54024ced" },
+      9:  { tipo: "🎵 Canción",
+        titulo: "Its been a long, long time",
+        link: "https://open.spotify.com/intl-es/track/5KzkXnzwTXT83CspkUtMmZ?si=b69f632d50e640fb" },
+      10: { tipo: "🎵 Canción",
+        titulo: "I wanna be yours",
+        link: "https://open.spotify.com/intl-es/track/5XeFesFbtLpXzIVDNQP22n?si=ba7f0b987b7b4ece" },
+      11: { tipo: "🎵 Canción",
+        titulo: "Frances Limon",
+        link: "https://open.spotify.com/intl-es/track/2BPmAFsiy6vwDceybqIAjw?si=3b7620edd7504119" },
+      12: { tipo: "🎵 Canción",
+        titulo: "Beso",
+        link: "https://open.spotify.com/intl-es/track/4PpuZIMmeng6qPicveSI22?si=a2dda793f40449f7" },
+      13: { tipo: "🎵 Canción",
+        titulo: "Te amo",
+        link: "https://open.spotify.com/intl-es/track/794EXDcC3yGxxfyMr2UDwa?si=1e551d04a128400b" },
+      14: { tipo: "🎵 Canción",
+        titulo: "My one and only love",
+        link: "https://open.spotify.com/intl-es/track/0ILCaNMr4s5CZdF1Km09Ln?si=a1ca2b2ae3f34f54" },
+      15: { tipo: "📸 Foto",
+        titulo: "Tu eres mi futuro mas soñado cariño",
+        imagen: "Image1.JPEG",
+      },
+      16: { tipo: "📸 Foto",
+        titulo: "Tu eres lo que siempre por siempre y para siempre soñe my love my one and only love",
+        imagen: "Image2.JPEG", 
+},
+      17: { tipo: "📸 Foto",
+        titulo: "Dentro de mi ser vives tu y aun mas profundo de mi alma mi bebe",
+        imagen: "Image3.JPEG", },
+      18: { tipo: "📸 Foto",
+        titulo: "Yo te amo de aqui a la luna y de la luna al macroverso infinito",
+        imagen: "Image4.JPEG", },
+      19: { tipo: "📸 Foto",
+        titulo: "Entre los colores y la luz mas brillante siempre reconocere el brillo tan unico inigualable y extraordinario de tus ojitos lindos divinos y perfectos mi amor",
+        imagen: "Image5.JPEG", },
+      20: { tipo: "📸 Foto",
+        titulo: "Cuando yo te veo pienso en todo lo que hemos pasado y que pasaremos tantos bonitos recuerdos y que se quedaran marcados en mi alma, yo te amo infinitamente y eternamente y jamas me ire de tu vida mi diosa yo te protegere cuidare amare valorafre y respetare",
+        imagen: "Image6.JPEG", },
+      21: { tipo: "🎵 Canción",
+        titulo: "Mystical Magical",
+        link: "https://open.spotify.com/intl-es/track/221eHga9f9Ne4f8D7WVgPT?si=62facceaa6324b97" },
+      22: { tipo: "📸 Foto",
+        titulo: "Sentir tus labios es lo mas dulce precioso hermoso bello y divino que jamas pude aver probado mi corazon de melocoton",
+        imagen: "Image7.JPEG", },
+      23: { tipo: "📽️ Video",
+        titulo: "GRACIAS AMOR,  TE AMO",
+        video: "Video2.MP4", },
+      24: { tipo: "📽️ Video",
+        titulo: "Esta pelicula fue tan perfecta y extraordinaria como tu alma y tu ser mi bella esposa guapa y perfecta",
+        video: "Video1.MP4", }
+    };
+
+    /* =====================================================================
+       DISEÑO DE LA CUADRÍCULA
+       ===================================================================== */
+    const DISENO_PUERTAS = [
+      { dia: 7,  col: "1",          row: "1",          tema: "tema-rojo" },
+      { dia: 19, col: "2",          row: "1 / span 2", tema: "tema-verde" },
+      { dia: 2,  col: "3",          row: "1",          tema: "tema-dorado" },
+      { dia: 11, col: "4",          row: "1",          tema: "tema-vino" },
+      { dia: 22, col: "1",          row: "2",          tema: "tema-verde" },
+      { dia: 14, col: "3 / span 2", row: "2",          tema: "tema-rojo" },
+      { dia: 5,  col: "1",          row: "3 / span 2", tema: "tema-dorado" },
+      { dia: 16, col: "2",          row: "3",          tema: "tema-vino" },
+      { dia: 1,  col: "3 / span 2", row: "3",          tema: "tema-rojo" },
+      { dia: 9,  col: "2",          row: "4",          tema: "tema-verde" },
+      { dia: 24, col: "3 / span 2", row: "4 / span 2", tema: "tema-especial" },
+      { dia: 3,  col: "1",          row: "5",          tema: "tema-vino" },
+      { dia: 20, col: "2",          row: "5 / span 2", tema: "tema-rojo" },
+      { dia: 12, col: "1",          row: "6",          tema: "tema-verde" },
+      { dia: 8,  col: "3 / span 2", row: "6",          tema: "tema-dorado" },
+      { dia: 17, col: "1",          row: "7",          tema: "tema-vino" },
+      { dia: 4,  col: "2",          row: "7",          tema: "tema-rojo" },
+      { dia: 23, col: "3",          row: "7",          tema: "tema-verde" },
+      { dia: 10, col: "4",          row: "7",          tema: "tema-dorado" },
+      { dia: 15, col: "1",          row: "8",          tema: "tema-vino" },
+      { dia: 6,  col: "2 / span 2", row: "8",          tema: "tema-rojo" },
+      { dia: 21, col: "4",          row: "8",          tema: "tema-verde" },
+      { dia: 13, col: "1 / span 2", row: "9",          tema: "tema-dorado" },
+      { dia: 18, col: "3 / span 2", row: "9",          tema: "tema-vino" }
+    ];
+
+    /* =====================================================================
+       FUNCIONAMIENTO DEL CALENDARIO Y REPRODUCTORES POR LINK
+       ===================================================================== */
+    const CLAVE_GUARDADO = "adviento_puertas_abiertas_v1";
+    let puertasAbiertas = new Set(JSON.parse(localStorage.getItem(CLAVE_GUARDADO) || "[]"));
+    let diaActualModal = null;
+    let audioSpotifyActivo = null;
+
+    const gridEl = document.getElementById("grid-adviento");
+    const modalFondo = document.getElementById("modal-fondo");
+    const modalEtiqueta = document.getElementById("modal-etiqueta");
+    const modalDia = document.getElementById("modal-dia");
+    const modalTitulo = document.getElementById("modal-titulo");
+    const modalMensaje = document.getElementById("modal-mensaje");
+    const modalMedia = document.getElementById("modal-media");
+    const btnCerrar = document.getElementById("btn-cerrar");
+    const btnCerrarPuerta = document.getElementById("btn-cerrar-puerta");
+    const btnReiniciar = document.getElementById("btn-reiniciar");
+    const progresoTexto = document.getElementById("progreso-texto");
+    const toastEl = document.getElementById("toast");
+
+    document.getElementById("titulo-pagina").textContent = CONFIG.nombreTitulo;
+    document.getElementById("subtitulo-pagina").textContent = CONFIG.subtitulo;
+
+    if (!CONFIG.mantenerPuertasAbiertas) {
+      btnCerrarPuerta.style.display = "none";
+      puertasAbiertas.clear();
+      localStorage.removeItem(CLAVE_GUARDADO);
+    }
+
+    let toastTimer = null;
+    function mostrarToast(texto) {
+      toastEl.textContent = texto;
+      toastEl.classList.add("visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove("visible");
+      }, 2600);
+    }
+
+    function formatearTiempo(seg) {
+      if (!isFinite(seg) || seg < 0) return "0:00";
+      const m = Math.floor(seg / 60);
+      const s = Math.floor(seg % 60);
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    function detenerSpotifyModal() {
+      if (audioSpotifyActivo) {
+        audioSpotifyActivo.pause();
+        audioSpotifyActivo.currentTime = 0;
+        audioSpotifyActivo.src = "";
+        audioSpotifyActivo = null;
+      }
+    }
+
+    function crearPanelSpotify(spotifyData) {
+      const pistas = Array.isArray(spotifyData) ? spotifyData : [spotifyData];
+      if (!pistas.length) return null;
+
+      const audio = new Audio();
+      audio.preload = "metadata";
+      audioSpotifyActivo = audio;
+
+      let indiceActual = 0;
+      let arrastrando = false;
+
+      const panel = document.createElement("div");
+      panel.className = "spotify-player";
+      panel.innerHTML = `
+        <div class="sp-fila-superior">
+          <div class="sp-portada-wrap">
+            <img src="" alt="Portada" />
+            <span class="sp-portada-fallback" aria-hidden="true">♫</span>
+          </div>
+          <div class="sp-info">
+            <div class="sp-badge">● Canción especial</div>
+            <div class="sp-titulo"></div>
+            <div class="sp-artista"></div>
+          </div>
+          <div class="sp-controles">
+            <button class="sp-btn-sec sp-prev" type="button" aria-label="Anterior">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+            </button>
+            <button class="sp-btn-play" type="button" aria-label="Reproducir o pausar">
+              <svg class="ico-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              <svg class="ico-pausa" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            </button>
+            <button class="sp-btn-sec sp-next" type="button" aria-label="Siguiente">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="sp-progreso-wrap">
+          <span class="sp-tiempo actual">0:00</span>
+          <input class="sp-barra" type="range" min="0" max="100" value="0" />
+          <span class="sp-tiempo derecha duracion">0:00</span>
+        </div>
+        <div class="sp-lista-mini"></div>
+      `;
+
+      const portadaWrap = panel.querySelector(".sp-portada-wrap");
+      const portadaImg = portadaWrap.querySelector("img");
+      const tituloEl = panel.querySelector(".sp-titulo");
+      const artistaEl = panel.querySelector(".sp-artista");
+      const btnPrev = panel.querySelector(".sp-prev");
+      const btnPlay = panel.querySelector(".sp-btn-play");
+      const btnNext = panel.querySelector(".sp-next");
+      const icoPlay = panel.querySelector(".ico-play");
+      const icoPausa = panel.querySelector(".ico-pausa");
+      const tiempoActualEl = panel.querySelector(".actual");
+      const duracionEl = panel.querySelector(".duracion");
+      const barra = panel.querySelector(".sp-barra");
+      const listaMini = panel.querySelector(".sp-lista-mini");
+
+      const actualizarBarraColor = (pct) => {
+        const p = Math.max(0, Math.min(100, pct || 0));
+        barra.style.background = `linear-gradient(to right, #1DB954 ${p}%, rgba(255,255,255,0.22) ${p}%)`;
+      };
+
+      const actualizarIcono = (reproduciendo) => {
+        icoPlay.style.display = reproduciendo ? "none" : "block";
+        icoPausa.style.display = reproduciendo ? "block" : "none";
+      };
+
+      const cargarPista = (idx, reproducir = false) => {
+        indiceActual = (idx + pistas.length) % pistas.length;
+        const track = pistas[indiceActual];
+        tituloEl.textContent = track.titulo || "Canción";
+        artistaEl.textContent = track.artista || "";
+        if (track.portada) {
+          portadaWrap.classList.remove("sin-imagen");
+          portadaImg.src = track.portada;
+        } else {
+          portadaWrap.classList.add("sin-imagen");
+          portadaImg.removeAttribute("src");
+        }
+        barra.value = 0;
+        actualizarBarraColor(0);
+        tiempoActualEl.textContent = "0:00";
+        duracionEl.textContent = "0:00";
+        audio.src = track.archivo;
+        audio.load();
+        listaMini.querySelectorAll(".sp-pista-chip").forEach((c, i) => c.classList.toggle("activa", i === indiceActual));
+        if (reproducir) {
+          audio.play().then(() => actualizarIcono(true)).catch(() => {
+            actualizarIcono(false);
+            mostrarToast(`No se encontró "${track.archivo}"`);
+          });
+        } else {
+          actualizarIcono(false);
+        }
+      };
+
+      portadaImg.addEventListener("error", () => portadaWrap.classList.add("sin-imagen"));
+
+      if (pistas.length === 1) {
+        btnPrev.classList.add("oculto");
+        btnNext.classList.add("oculto");
+      } else {
+        listaMini.classList.add("visible");
+        pistas.forEach((track, i) => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "sp-pista-chip";
+          if (track.portada) {
+            const img = document.createElement("img");
+            img.src = track.portada;
+            img.alt = "";
+            img.onerror = () => { img.style.display = "none"; };
+            chip.appendChild(img);
+          }
+          const span = document.createElement("span");
+          span.textContent = track.titulo || `Pista ${i + 1}`;
+          chip.appendChild(span);
+          chip.addEventListener("click", () => cargarPista(i, true));
+          listaMini.appendChild(chip);
+        });
+      }
+
+      btnPlay.addEventListener("click", () => {
+        if (audio.paused) {
+          audio.play().then(() => actualizarIcono(true)).catch(() => mostrarToast(`No se encontró "${pistas[indiceActual].archivo}"`));
+        } else {
+          audio.pause();
+          actualizarIcono(false);
+        }
+      });
+
+      btnPrev.addEventListener("click", () => cargarPista(indiceActual - 1, !audio.paused));
+      btnNext.addEventListener("click", () => cargarPista(indiceActual + 1, !audio.paused));
+
+      audio.addEventListener("loadedmetadata", () => { duracionEl.textContent = formatearTiempo(audio.duration); });
+      audio.addEventListener("timeupdate", () => {
+        if (arrastrando || !isFinite(audio.duration) || audio.duration <= 0) return;
+        const pct = (audio.currentTime / audio.duration) * 100;
+        barra.value = pct;
+        actualizarBarraColor(pct);
+        tiempoActualEl.textContent = formatearTiempo(audio.currentTime);
+        duracionEl.textContent = formatearTiempo(audio.duration);
+      });
+      audio.addEventListener("ended", () => {
+        if (pistas.length > 1) cargarPista(indiceActual + 1, true);
+        else { audio.currentTime = 0; audio.play().catch(() => {}); }
+      });
+
+      barra.addEventListener("input", () => {
+        arrastrando = true;
+        actualizarBarraColor(barra.value);
+        if (isFinite(audio.duration) && audio.duration > 0) {
+          tiempoActualEl.textContent = formatearTiempo((barra.value / 100) * audio.duration);
+        }
+      });
+      barra.addEventListener("change", () => {
+        if (isFinite(audio.duration) && audio.duration > 0) {
+          audio.currentTime = (barra.value / 100) * audio.duration;
+        }
+        arrastrando = false;
+      });
+
+      cargarPista(0, false);
+      return panel;
+    }
+
+    function crearReproductorPorLink(url, titulo) {
+      if (!url) return null;
+
+      // 1. YouTube o YouTube Music (canción individual o playlist)
+      const ytVideo = url.match(/(?:(?:music\.|www\.|m\.)?youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      const ytList = url.match(/[?&]list=([A-Za-z0-9_-]+)/);
+
+      if (ytVideo) {
+        const iframe = document.createElement("iframe");
+        iframe.src = `https://www.youtube.com/embed/${ytVideo[1]}${ytList ? `?list=${ytList[1]}` : ""}`;
+        iframe.title = titulo || "Canción";
+        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+        iframe.allowFullscreen = true;
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+        return iframe;
+      }
+
+      if (ytList && /youtube\.com/i.test(url)) {
+        const iframe = document.createElement("iframe");
+        iframe.src = `https://www.youtube.com/embed/videoseries?list=${ytList[1]}`;
+        iframe.title = titulo || "Playlist";
+        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+        iframe.allowFullscreen = true;
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+        return iframe;
+      }
+
+      // 2. SoundCloud (canción o playlist)
+      if (/soundcloud\.com/i.test(url)) {
+        const iframe = document.createElement("iframe");
+        iframe.className = "iframe-sc";
+        iframe.src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&color=%23B2182B&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=true`;
+        iframe.title = titulo || "SoundCloud";
+        iframe.allow = "autoplay";
+        return iframe;
+      }
+
+      // 3. Spotify (por si en algún día quisieras ponerlo)
+      const spMatch = url.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|episode|show)\/([A-Za-z0-9]+)/i);
+      if (spMatch) {
+        const tipo = spMatch[1].toLowerCase();
+        const id = spMatch[2];
+        const iframe = document.createElement("iframe");
+        iframe.className = (tipo === "playlist" || tipo === "album" || tipo === "show") ? "iframe-sp-lista" : "iframe-sp";
+        iframe.src = `https://open.spotify.com/embed/${tipo}/${id}?theme=0`;
+        iframe.title = titulo || "Spotify";
+        iframe.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+        return iframe;
+      }
+
+      return null;
+    }
+
+    function estaDesbloqueado(dia) {
+      if (!CONFIG.bloquearPorFecha) return true;
+      const hoy = new Date();
+      const mes = hoy.getMonth() + 1;
+      const diaMes = hoy.getDate();
+      return mes === 12 && diaMes >= dia;
+    }
+
+    function actualizarProgreso() {
+      progresoTexto.textContent = `${puertasAbiertas.size} de 24 puertas abiertas`;
+      btnReiniciar.style.display = puertasAbiertas.size > 0 ? "inline-block" : "none";
+    }
+
+    function cerrarPuerta(dia) {
+      puertasAbiertas.delete(dia);
+      localStorage.setItem(CLAVE_GUARDADO, JSON.stringify([...puertasAbiertas]));
+      const puertaEl = document.querySelector(`.puerta-wrap[data-dia="${dia}"]`);
+      if (puertaEl) puertaEl.classList.remove("abierta");
+      actualizarProgreso();
+    }
+
+    function reiniciarCalendario() {
+      puertasAbiertas.clear();
+      localStorage.removeItem(CLAVE_GUARDADO);
+      document.querySelectorAll(".puerta-wrap.abierta").forEach((el) => el.classList.remove("abierta"));
+      actualizarProgreso();
+      mostrarToast("Todas las puertas están cerradas de nuevo");
+    }
+
+    function lanzarConfeti() {
+      const colores = ["#DFBC72", "#B2182B", "#215338", "#FFF9ED"];
+      for (let i = 0; i < 24; i++) {
+        const p = document.createElement("span");
+        p.className = "particula";
+        p.style.backgroundColor = colores[i % colores.length];
+        p.style.left = `${50 + (Math.random() - 0.5) * 35}vw`;
+        p.style.top = `${45 + (Math.random() - 0.5) * 15}vh`;
+        document.body.appendChild(p);
+
+        const xDestino = (Math.random() - 0.5) * 240;
+        const yDestino = (Math.random() - 0.8) * 260;
+        const rotacion = Math.random() * 360;
+
+        p.animate([
+          { transform: "translate(0, 0) rotate(0deg)", opacity: 1 },
+          { transform: `translate(${xDestino}px, ${yDestino}px) rotate(${rotacion}deg)`, opacity: 0 }
+        ], {
+          duration: 850 + Math.random() * 400,
+          easing: "cubic-bezier(0.15, 0.85, 0.35, 1)"
+        }).onfinish = () => p.remove();
+      }
+    }
+
+    function renderizarMultimedia(info) {
+      detenerSpotifyModal();
+      modalMedia.innerHTML = "";
+
+      if (info.imagen) {
+        const img = document.createElement("img");
+        img.src = info.imagen;
+        img.alt = info.titulo || "Imagen sorpresa";
+        img.loading = "lazy";
+        modalMedia.appendChild(img);
+      }
+
+      if (info.link) {
+        const embedLink = crearReproductorPorLink(info.link, info.titulo);
+        if (embedLink) modalMedia.appendChild(embedLink);
+      }
+
+      if (info.spotify) {
+        const panelSp = crearPanelSpotify(info.spotify);
+        if (panelSp) modalMedia.appendChild(panelSp);
+      }
+
+      if (info.audio) {
+        const audio = document.createElement("audio");
+        audio.controls = true;
+        audio.preload = "metadata";
+        audio.src = info.audio;
+        modalMedia.appendChild(audio);
+      }
+
+      if (info.video) {
+        const embedVideo = crearReproductorPorLink(info.video, info.titulo);
+        if (embedVideo) {
+          modalMedia.appendChild(embedVideo);
+        } else {
+          const video = document.createElement("video");
+          video.controls = true;
+          video.playsInline = true;
+          video.preload = "metadata";
+          video.src = info.video;
+          modalMedia.appendChild(video);
+        }
+      }
+    }
+
+    function abrirModal(dia) {
+      const info = SORPRESAS[dia] || {
+        tipo: "🎁 Sorpresa",
+        titulo: `Sorpresa del día ${dia}`,
+        mensaje: "¡Disfruta este día!"
+      };
+
+      diaActualModal = dia;
+      modalEtiqueta.textContent = info.tipo;
+      modalDia.textContent = `${dia} de diciembre`;
+      modalTitulo.textContent = info.titulo;
+      modalMensaje.textContent = info.mensaje;
+      renderizarMultimedia(info);
+      modalFondo.classList.add("activo");
+    }
+
+    function cerrarModal() {
+      modalFondo.classList.remove("activo");
+      detenerSpotifyModal();
+      modalMedia.querySelectorAll("audio, video").forEach((el) => {
+        el.pause();
+        el.currentTime = 0;
+      });
+      modalMedia.innerHTML = "";
+
+      if (!CONFIG.mantenerPuertasAbiertas && diaActualModal !== null) {
+        cerrarPuerta(diaActualModal);
+      }
+      diaActualModal = null;
+    }
+
+    function crearCalendario() {
+      DISENO_PUERTAS.forEach((item) => {
+        const wrap = document.createElement("div");
+        wrap.className = "puerta-wrap";
+        wrap.dataset.dia = item.dia;
+        wrap.style.gridColumn = item.col;
+        wrap.style.gridRow = item.row;
+        wrap.setAttribute("role", "button");
+        wrap.setAttribute("tabindex", "0");
+        wrap.setAttribute("aria-label", `Puerta del día ${item.dia}`);
+
+        if (puertasAbiertas.has(item.dia)) wrap.classList.add("abierta");
+
+        const interior = document.createElement("div");
+        interior.className = "puerta-interior";
+        interior.textContent = "✨";
+
+        const tapa = document.createElement("div");
+        tapa.className = `puerta-tapa ${item.tema}`;
+
+        const listonV = document.createElement("span");
+        listonV.className = "liston-v";
+        const listonH = document.createElement("span");
+        listonH.className = "liston-h";
+
+        const numero = document.createElement("span");
+        numero.className = "numero";
+        numero.textContent = item.dia;
+
+        tapa.appendChild(listonV);
+        tapa.appendChild(listonH);
+
+        if (item.dia === 24) {
+          const destello = document.createElement("span");
+          destello.className = "destello-24";
+          destello.textContent = "✦";
+          tapa.appendChild(destello);
+        }
+
+        tapa.appendChild(numero);
+        wrap.appendChild(interior);
+        wrap.appendChild(tapa);
+
+        const manejarClick = () => {
+          if (!estaDesbloqueado(item.dia)) {
+            wrap.classList.remove("sacudir");
+            void wrap.offsetWidth;
+            wrap.classList.add("sacudir");
+            mostrarToast(`¡Aún no! Se abre el ${item.dia} de diciembre`);
+            return;
+          }
+
+          const eraNueva = !puertasAbiertas.has(item.dia);
+          if (eraNueva) {
+            puertasAbiertas.add(item.dia);
+            localStorage.setItem(CLAVE_GUARDADO, JSON.stringify([...puertasAbiertas]));
+            wrap.classList.add("abierta");
+            actualizarProgreso();
+            lanzarConfeti();
+          }
+
+          setTimeout(() => abrirModal(item.dia), eraNueva ? 240 : 0);
+        };
+
+        wrap.addEventListener("click", manejarClick);
+        wrap.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            manejarClick();
+          }
+        });
+
+        gridEl.appendChild(wrap);
+      });
+
+      actualizarProgreso();
+    }
+
+    btnCerrar.addEventListener("click", cerrarModal);
+
+    btnCerrarPuerta.addEventListener("click", () => {
+      if (diaActualModal !== null) {
+        cerrarPuerta(diaActualModal);
+        diaActualModal = null;
+      }
+      cerrarModal();
+    });
+
+    btnReiniciar.addEventListener("click", reiniciarCalendario);
+
+    modalFondo.addEventListener("click", (e) => {
+      if (e.target === modalFondo) cerrarModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") cerrarModal();
+    });
+
+    crearCalendario();
+  </script>
+</body>
+</html>
